@@ -26,10 +26,9 @@ Matching-Engine/
 │   ├── engine_c_api.h      ← exported C API
 │   └── engine_types.h      ← shared types (TradeResult, etc.)
 ├── tests/
-│   ├── smoke_main.cpp      ← smoke test: add/cross/verify
-│   └── bookTests.cpp
-├── Generate_Orders/        ← test data generator (not used in production)
-├── Process_Orders/         ← file-based order pipeline (not used in production)
+│   └── smoke_main.cpp      ← smoke test: add/cross/verify
+├── bench/
+│   └── bench_engine.cpp    ← throughput on a seeded order stream, with invariant checks
 ├── CMakeLists.txt
 └── main.cpp                ← standalone entry point
 ```

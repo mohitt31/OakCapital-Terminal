@@ -50,6 +50,17 @@ if(MATCHING_ENGINE_BUILD_SMOKE)
     )
 endif()
 
+# Throughput benchmark of the C++ core on a seeded order stream
+option(MATCHING_ENGINE_BUILD_BENCH "Build the matching engine benchmark" ON)
+if(MATCHING_ENGINE_BUILD_BENCH)
+    add_executable(matching_engine_bench bench/bench_engine.cpp)
+    target_link_libraries(matching_engine_bench PRIVATE matching_engine_core)
+    target_include_directories(matching_engine_bench PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/Limit_Order_Book
+    )
+    target_compile_options(matching_engine_bench PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 enable_testing()
 
 if(TARGET matching_engine_smoke)

@@ -1,0 +1,43 @@
+name: Matching engine
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  engine:
+    name: C++ engine (${{ matrix.build.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        build:
+          - { name: release, type: Release, flags: "" }
+          - { name: asan-ubsan, type: RelWithDebInfo, flags: "-O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all" }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        working-directory: backend/Matching-Engine
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.build.type }}
+          -DCMAKE_CXX_FLAGS="${{ matrix.build.flags }}"
+          -DCMAKE_EXE_LINKER_FLAGS="${{ matrix.build.flags }}"
+          -DCMAKE_SHARED_LINKER_FLAGS="${{ matrix.build.flags }}"
+
+      - name: Build
+        working-directory: backend/Matching-Engine
+        run: cmake --build build -j 4
+
+      - name: Smoke test
+        working-directory: backend/Matching-Engine
+        run: ctest --test-dir build --output-on-failure
+
+      # Not for timing (shared runner): the bench checks after every operation
+      # that the book is never crossed, and that every round reproduces the
+      # same trade digest, so it doubles as a correctness check.
+      - name: Benchmark as a correctness check
+        working-directory: backend/Matching-Engine
+        run: build/matching_engine_bench --orders 100000 --rounds 1
